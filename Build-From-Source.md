@@ -1,3 +1,19 @@
+Build On Linux
+---------------
+
+### instruction ###
+
+在linux上编译非常简单,在linux上可以任意的选择libev和libuv作为异步库,因为libuv一般还没有进入源中,需要自己编译.所以一般使用libev.
+
+输入 `sudo apt-get install libcurl4-openssl-dev libsqlite3-dev zlib-dev`安装依赖的库
+
+### build ###
+
+    mkdir build;cd build;
+    cmake ..
+    make
+    sudo make install
+
 Build On Windows
 ----------------
 
@@ -13,7 +29,7 @@ Build On Windows
 
 建立`lwqq_root/win32-dev`文件夹作为存放依赖的目录。
 
-* 从[这里](http://curl.haxx.se/download/libcurl-7.19.3-win32-ssl-msvc.zip)下载libcurl,并且解压之后放在`win32-dev/libcurl`目录下面
+* 从[这里](http://curl.haxx.se/gknw.net/7.31.0/dist-w32/curl-7.31.0-devel-mingw32.zip)下载libcurl,并且解压之后放在`win32-dev/libcurl`目录下面
 
 * 从[这里](http://www.sqlite.org/2013/sqlite-dll-win32-x86-3071700.zip)下载sqlite3,并且解压之后放在`win32-dev/sqlite`目录下面
 
@@ -29,3 +45,10 @@ Build On Windows
     make
 
 然后就可以在`build/lib`目录下找到liblwqq.dll，以及在`build/src`目录下面找到lwqq-cli.exe了.
+
+注意:因为cmake使用cache的方式记忆设置,所以容易出现混乱,可以删除CmakeCache.txt之后重头编译.
+
+### run ###
+
+将各个依赖库中的dll文件复制到`build/src`目录下面,把`build/lib`目录下的liblwqq.dll复制到`build/src`,
+输入`lwqq-cli -u[qqnum] -p[passwd]`运行简单的登录程序测试是否正常工作.
