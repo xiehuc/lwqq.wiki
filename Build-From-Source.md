@@ -29,7 +29,7 @@ Build On Windows
 
 建立`lwqq_root/win32-dev`文件夹作为存放依赖的目录。
 
-* 从[这里](http://curl.haxx.se/gknw.net/7.31.0/dist-w32/curl-7.31.0-devel-mingw32.zip)下载libcurl,并且解压之后放在`win32-dev/libcurl`目录下面
+* 从[这里](http://curl.haxx.se/gknw.net/7.31.0/dist-w32/curl-7.31.0-devel-mingw32.zip)下载libcurl,并且解压之后放在`win32-dev/libcurl`目录下面.并且将其中的`lib/libcurldll.a`更改为`lib/libcurl.dll.a`为了使得cmake能够顺利的找到预编译的dll符号链接.
 
 * 从[这里](http://www.sqlite.org/2013/sqlite-dll-win32-x86-3071700.zip)下载sqlite3,并且解压之后放在`win32-dev/sqlite`目录下面
 
