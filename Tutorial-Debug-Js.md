@@ -63,3 +63,64 @@ Referer: 也是每一个请求都必须带正确的Referer, 服务器才会给�
 接下来只要将各种请求集合起来, 解释其中的参数, 就完成了WebQQ协议的解析
 了.非常简单
 
+进阶篇-使用Sources选项卡调试Js
+------------------------------
+
+在这里，以调试hash函数为例子，讲解Sources面板的使用方法。
+
+![source-panel](graph/source-panel.png)
+
+Sources面板分为三个部分，左边是文件浏览窗口，中间是代码窗口，右边是功能
+区域。
+
+通常，hash函数的代码在eqq.all.js里面。于是找到该文件。这里，
+
+1.  怎么快速定位文件：可以通过Network选项卡的的Initiator列，一般getface是
+    在 eqq.all.js 中的，所以双击就可以打开
+2.  怎么知道get_user_friends是在eqq.all.js里面的：因为其它大部分的Initiator
+    都是指向的proxy.html，无法直接定位。所以这里我是用加断点+调用栈的方式找
+    到的
+3.  
+
+通常代码都是经过压缩的，可以点击状态栏的`{}`按钮来格式化代码
+
+### BreakPoint and CallStack ###
+
+下面通过2，来讲述callstack的用法
+
+首先，从Network::Initiator中定位到proxy.html中的发送请求的代码。然后在代码区
+左边加上断点（行号附近），这里是`httpRequest.send(options.data)`
+
+然后重新登录WebQQ，这个时候，你会发现，无论什么请求都在触发这个断点，这个时候
+就会想到条件断点功能啦。首先寻找条件表达式：将鼠标移动到options上面，可以看到
+详细的信息，同时可以在功能区的`Watch Expressions`窗口，点击+号，输入,options.
+可以更方便的看到具体的信息。
+
+这里就可以用`options.data.indexOf("hash")!=-1`来设置条件断点。在断点地方右键
+`Edit Breakpoints`,输入刚才的表达式。然后断点就会变成黄色。点击功能区的播放键
+继续执行代码。需要注意，proxy.html有好几个文件。一定要在正确的文件上添加断点
+否则是不可能触发的。
+
+然后在右边的`Call Stack`中可以看到调用栈。从上忘下越来越旧。经过几行之后可以找
+到eqq.all.js文件。
+
+不过callstack也不太好看，这个时候可以直接在栈的每一个帧所在的文件中搜索
+`get_user_friends`.因为发送请求的时候url一定要使用字符串形式。而字符串是无法被
+压缩的。所以可以根据字符串来定位代码位置。很快的，我们就在eqq.all.js中找到了字
+符串。
+
+接下来可以看到上面几行就有`b.hash = EQQ.h1`,于是这里需要找到EQQ.h1是什么时候赋
+值的。继续搜索`EQQ.h1 =`很快就在start函数里面找到了代码了：
+
+    var b = [alloy.portal.getUin() + "", d.cookie.get("ptwebqq")], b = P(b[0], b[1]);
+    EQQ.h1 = b;
+
+所以这里hash函数就是P函数。此时如果再搜索是找不到的。这里就在该行再加一个断点。
+并重新登录QQ
+
+触发断点之后，将鼠标指向P，然后把滚动条拖到最右边，就可以看到源文本链接：
+
+![source-hash](graph/source-hash.png)
+
+点击链接之后。就可以看到hash函数的源文本了，赶快保存下来然后该怎么办怎么办了。
+
