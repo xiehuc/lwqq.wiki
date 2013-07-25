@@ -5,7 +5,7 @@
 
 首先，打开chromium的`审查元素`面板，快捷键是`Ctrl+Shift+I`
 
-![instant-panel](graph/instant-panel.png)
+![inspect-panel](graph/inspect-panel.png)
 
 入门篇-使用Network选项卡查看交互
 --------------------------------
