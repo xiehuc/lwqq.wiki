@@ -55,3 +55,93 @@ lwqq在初始化的时候使用异步,使用下面的方式来设置为同步:
 通常推荐使用3或者是4的等级.使用下面的方式来设置输出等级
 
     lwqq_log_set_level(4);
+
+### 处理错误 ###
+
+然后就可以登录了,使用:
+
+    LwqqErrorCode err = LWQQ_EC_OK;
+    lwqq_login(lc, LWQQ_STATUS_ONLINE, &err);
+
+其中第二个参数是设置登录后为在线状态.第三个参数为错误代码.
+
+这里err登录错误会有很多种类.其中需要特殊处理的是需要验证码的错误.
+所以在这里用下面的方式来处理:
+
+
+        char vcode[5] = {0};
+        switch(err){
+            case LWQQ_EC_LOGIN_NEED_VC:
+                lwqq_util_save_img(lc->vc->data, lc->vc->size, "verify.jpg", NULL);
+                printf("Input Verify:");
+                scanf("%s",vcode);
+                lc->vc->str = s_strdup(vcode);
+                break;
+            case LWQQ_EC_OK:
+                printf("login successful\n");
+                break;
+            default:
+                printf("login failed\n");
+                break;
+        }
+
+这里需要注意的是,使用了`lwqq_util_save_img`来保存验证码,这个函数很好用的
+然后提示你输入它,最后需要重新使用`lwqq_login`函数再次登录
+
+于是我们可以用`goto label`或者是外面加一个while循环:
+
+    while(1){
+        <login>
+        <process error code>
+    }
+
+### 关闭链接 ###
+
+时刻注意我们是在写C程序,而不是其它,所以要注意内存的释放.
+
+    if(lwqq_client_logined(lc))
+        lwqq_logout(lc, NULL);
+    lwqq_client_free(lc);
+
+最后所有代码如同[login.c](example/login.c)所示.
+
+简单的登录过程先说到这里,下面用以下的命令来编译:
+
+    $ gcc -o login_demo login.c -llwqq
+
+执行`./login_demo`就可以看到登录成功的提示啦:
+
+
+    [login stage 1:get webqq version]
+    
+    https://ssl.ptlogin2.qq.com/check?uin=<qqnum>&appid=1003903
+    
+    [Jul 26 12:23:40] ERROR[11263]: type.c:507 lwqq_set_cookie: 
+    	No this cookie:confirmuin
+    Get response verify code: ptui_checkVC('1','1c4dfb254597d9f944068adf2a8ba4dbca9159327cacf18c','\x00\x00\x00\x00\x95\x1a\x82\x5c');
+    We need verify code image: 1c4dfb254597d9f944068adf2a8ba4dbca9159327cacf18c
+    [Jul 26 12:23:40] WARNING[11263]: login.c:666 login_stage_3: 
+    	Need to enter verify code
+    Input Verify:sksa
+    [login stage 1:get webqq version]
+    
+    
+    https://ssl.ptlogin2.qq.com/login?u=<qqnum>&p=348BD6881195F3DE3DC9CCB022837DF6&verifycode=sksa&webqq_type=10&remember_uin=1&aid=1003903&login2qq=1&u1=http%3A%2F%2Fweb.qq.com%2Floginproxy.html%3Flogin2qq%3D1%26webqq_type%3D10&h=1&ptredirect=0&ptlang=2052&daid=164&from_ui=1&pttype=1&dumy=&fp=loginerroralert&action=4-15-15865&mibao_css=m_webqq&t=1&g=1&js_ver=10034
+    
+    [Jul 26 12:23:53] ERROR[11263]: type.c:507 lwqq_set_cookie: 
+    	No this cookie:superuin
+    [Jul 26 12:23:53] ERROR[11263]: type.c:507 lwqq_set_cookie: 
+    	No this cookie:superkey
+    [Jul 26 12:23:53] ERROR[11263]: type.c:507 lwqq_set_cookie: 
+    	No this cookie:ETK
+    [Jul 26 12:23:53] ERROR[11263]: type.c:507 lwqq_set_cookie: 
+    	No this cookie:airkey
+    ptuiCB('0','0','https://ssl.ptlogin2.qq.com/pt4_302?u1=http%3A//ptlogin4.web2.qq.com/check_sig%3Fpttype%3D1%26uin%3D<qqnum>%26service%3Dlogin%26nodirect%3D0%26ptsig%3D4WnYCeKCWEjjcs6UWXNoyu6bFbg5pTJyc4lEkLrMTQM_%26s_url%3Dhttp%253a%252f%252fweb.qq.com%252floginproxy.html%253flogin2qq%253d1%2526webqq%255ftype%253d10%26f_url%3D%26ptlang%3D2052%26ptredirect%3D100%26aid%3D1003903%26daid%3D164%26j_later%3D0%26low_login_hour%3D0%26regmaster%3D0','0','登录成功！', 'd3dd');
+    
+    
+    r=%7B%22status%22%3A%22online%22%2C%22ptwebqq%22%3A%22a54ff83bd9a03825b36837735b2cad136184f28253caa3ad32475a2d847ad6bc%22%2C%22passwd_sig%22%3A%22%22%2C%22clientid%22%3A%2247795973%22%2C%20%22psessionid%22%3Anull%7D
+    
+    {"retcode":0,"result":{"uin":<qqnum>,"cip":1858033426,"index":1075,"port":48293,"status":"online","vfwebqq":"205b9fb2165f80abd7936316b4da66d2ac4339a39c21ea19d9bed03070a9bc40d1c6113a3fe9a0bc","psessionid":"8368046764001f636f6e6e7365727665725f7765627171403137322e32332e3133342e32313600007d5e00000686026e04005c821a956d0000000a40707949306d696c44706d00000028205b9fb2165f80abd7936316b4da66d2ac4339a39c21ea19d9bed03070a9bc40d1c6113a3fe9a0bc","user_state":0,"f":0}}
+    
+    
+    login successful
