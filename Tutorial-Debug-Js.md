@@ -80,7 +80,6 @@ Sources面板分为三个部分，左边是文件浏览窗口，中间是代码�
 2.  怎么知道get_user_friends是在eqq.all.js里面的：因为其它大部分的Initiator
     都是指向的proxy.html，无法直接定位。所以这里我是用加断点+调用栈的方式找
     到的
-3.  
 
 通常代码都是经过压缩的，可以点击状态栏的`{}`按钮来格式化代码
 
@@ -88,8 +87,10 @@ Sources面板分为三个部分，左边是文件浏览窗口，中间是代码�
 
 下面通过2，来讲述callstack的用法
 
-首先，从Network::Initiator中定位到proxy.html中的发送请求的代码。然后在代码区
+首先，从Network的Initiator中定位到proxy.html中的发送请求的代码。然后在代码区
 左边加上断点（行号附近），这里是`httpRequest.send(options.data)`
+
+![network-initiator](graph/network-initiator.png)
 
 然后重新登录WebQQ，这个时候，你会发现，无论什么请求都在触发这个断点，这个时候
 就会想到条件断点功能啦。首先寻找条件表达式：将鼠标移动到options上面，可以看到

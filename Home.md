@@ -1,5 +1,5 @@
 
-[从源代码编译](Build-From-Source.md)
+[从源代码编译](wiki/Build-From-Source)
 
 教程
 ----
