@@ -254,3 +254,40 @@ lwqq已经内置了数据库的支持,可以方便的完成这个功能
 不用管内存了,会正确的释放内存的.
 
 ### 启动轮循(poll) ###
+
+最后,就可以开启poll线程,接受webqq服务器发过来的消息了.此时会创建一个新的线程.所
+以同样的,需要让主线程也定期的执行检查过程,否则就直接退出程序了.
+
+    LwqqRecvMsgList *l = lc->msg_list;
+    l->poll_msg(l,0);
+
+此时就会新开一个线程用于poll轮循.然后在主函数中继续执行检查循环,如下:
+
+    1    while(1){
+    2        LwqqRecvMsg *recvmsg;
+    3        pthread_mutex_lock(&l->mutex);
+    4        if (TAILQ_EMPTY(&l->head)) {
+    5            /* No message now, wait 100ms */
+    6            pthread_mutex_unlock(&l->mutex);
+    7            usleep(100000);
+    8            continue;
+    9        }
+    10        recvmsg = TAILQ_FIRST(&l->head);
+    11        TAILQ_REMOVE(&l->head,recvmsg, entries);
+    12        pthread_mutex_unlock(&l->mutex);
+    13        if(lwqq_mt_bits(recvmsg->msg->type) == LWQQ_MT_MESSAGE){
+    14            LwqqMsgMessage* msg = (LwqqMsgMessage*)recvmsg->msg;
+    15            LwqqMsgContent* c;
+    16            TAILQ_FOREACH(c, &msg->content, entries){
+    17                if(c->type == LWQQ_CONTENT_STRING){
+    18                    printf("%s",c->data.str);
+    19                }
+    20            }
+    21            printf("\n");
+    22        }
+    23    }
+
+从第2-12行是使用互斥锁来获取一个RecvMsg对象,第13行检查recvmsg的类型是否是Message类型,
+然后强制转换结构体并取得Content列表.最后把所有是字符串的打印出来.
+
+最后所有代码如同[info.c](example/info.c)所示.
