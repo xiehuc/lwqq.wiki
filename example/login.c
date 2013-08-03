@@ -1,8 +1,13 @@
 #include <lwqq/lwqq.h>
 
+#ifdef LOGIN_EMBED
+void login_process(LwqqClient* lc)
+{
+#else
 int main(int argc,char * argv)
 {
     LwqqClient* lc = lwqq_client_new("2501542492", "1234567890");
+#endif
     LWQQ_SYNC_BEGIN(lc);
     //LWQQ_SYNC_END(lc);
     lwqq_log_set_level(4);
@@ -30,6 +35,12 @@ int main(int argc,char * argv)
                 break;
         }
     }
+
+#ifdef LOGIN_EMBED
+}
+void logout_process(LwqqClient* lc)
+{
+#endif
     if(lwqq_client_logined(lc))
         lwqq_logout(lc, NULL);
     lwqq_client_free(lc);

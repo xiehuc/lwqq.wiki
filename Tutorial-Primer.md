@@ -272,20 +272,22 @@ lwqq已经内置了数据库的支持,可以方便的完成这个功能
     7            usleep(100000);
     8            continue;
     9        }
-    10        recvmsg = TAILQ_FIRST(&l->head);
-    11        TAILQ_REMOVE(&l->head,recvmsg, entries);
-    12        pthread_mutex_unlock(&l->mutex);
-    13        if(lwqq_mt_bits(recvmsg->msg->type) == LWQQ_MT_MESSAGE){
-    14            LwqqMsgMessage* msg = (LwqqMsgMessage*)recvmsg->msg;
-    15            LwqqMsgContent* c;
-    16            TAILQ_FOREACH(c, &msg->content, entries){
-    17                if(c->type == LWQQ_CONTENT_STRING){
-    18                    printf("%s",c->data.str);
-    19                }
-    20            }
-    21            printf("\n");
-    22        }
-    23    }
+    10       recvmsg = TAILQ_FIRST(&l->head);
+    11       TAILQ_REMOVE(&l->head,recvmsg, entries);
+    12       pthread_mutex_unlock(&l->mutex);
+    13       if(lwqq_mt_bits(recvmsg->msg->type) == LWQQ_MT_MESSAGE){
+    14           LwqqMsgMessage* msg = (LwqqMsgMessage*)recvmsg->msg;
+    15           LwqqMsgContent* c;
+    16           TAILQ_FOREACH(c, &msg->content, entries){
+    17               if(c->type == LWQQ_CONTENT_STRING){
+    18                   printf("%s",c->data.str);
+    19               }
+    20           }
+    21           printf("\n");
+    22       }
+    23       lwqq_msg_free(recvmsg->msg);
+    24       s_free(recvmsg);
+    25   }
 
 从第2-12行是使用互斥锁来获取一个RecvMsg对象,第13行检查recvmsg的类型是否是Message类型,
 然后强制转换结构体并取得Content列表.最后把所有是字符串的打印出来.

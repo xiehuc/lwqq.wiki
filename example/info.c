@@ -1,5 +1,6 @@
 #include <lwqq/lwqq.h>
-#include "common.c"
+#define LOGIN_EMBED
+#include "login.c"
 
 static void common_error_process(LwqqAsyncEvent* ev)
 {
@@ -7,11 +8,15 @@ static void common_error_process(LwqqAsyncEvent* ev)
         printf("get group list failed\n");
     }
 }
-
+#ifdef INFO_EMBED
+void info_process(LwqqClient* lc)
+{
+#else
 int main(int argc,char** argv)
 {
     LwqqClient* lc = lwqq_client_new("2501542492", "1234567890");
     login_process(lc);
+#endif
 
     LwqqAsyncEvent* ev = NULL;
     ev = lwqq_info_get_friends_info(lc, NULL, NULL);
@@ -33,7 +38,9 @@ int main(int argc,char** argv)
 
     LwqqRecvMsgList *l = lc->msg_list;
     l->poll_msg(l,0);
-
+#ifdef INFO_EMBED
+}
+#else
     while(1){
         LwqqRecvMsg *recvmsg;
         pthread_mutex_lock(&l->mutex);
@@ -56,7 +63,10 @@ int main(int argc,char** argv)
             }
             printf("\n");
         }
+        lwqq_msg_free(recvmsg->msg);
+        s_free(recvmsg);
     }
 
     logout_process(lc);
 }
+#endif
