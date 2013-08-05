@@ -1,4 +1,5 @@
 #include <lwqq/lwqq.h>
+#include <lwqq/lwdb.h>
 #include <ev.h>
 #include <stdio.h>
 #define INFO_EMBED
@@ -93,11 +94,32 @@ static LwqqAction act = {
     .poll_lost = poll_lost
 };
 
+static void all_qqnumber_got(LwqqClient* lc)
+{
+    LwdbUserDB* db = lwdb_userdb_new("2501542492", NULL, 0);
+    LwqqBuddy* b;
+    lwdb_userdb_begin(db);
+    LIST_FOREACH(b,&lc->friends,entries){
+        lwdb_userdb_insert_buddy_info(db, b);
+    }
+    lwdb_userdb_commit(db);
+    lwdb_userdb_close(db);
+}
+
 int main(int argc,char** argv)
 {
     LwqqClient* lc = lwqq_client_new("2501542492", "1234567890");
     login_process(lc);
     info_process(lc);
+
+    LwqqBuddy* b;
+    LwqqAsyncEvent* ev;
+    LwqqAsyncEvset* set = lwqq_async_evset_new();
+    LIST_FOREACH(b,&lc->friends,entries){
+        ev = lwqq_info_get_friend_qqnumber(lc, b);
+        lwqq_async_evset_add_event(set, ev);
+    }
+    lwqq_async_add_evset_listener(set, _C_(p,all_qqnumber_got,lc));
     
     loop = ev_loop_new(EVBACKEND_POLL);
     lc->dispatch = local_dispatch;

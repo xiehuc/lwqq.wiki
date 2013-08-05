@@ -176,3 +176,64 @@ LwqqAction提供了很多有用的调用,如poll有消息来到的`poll_msg`,掉
 
 最后使用`gcc eventloop.c -llwqq -lev`来编译.所有代码见
 [eventloop.c](example/eventloop.c)
+
+大规模并发请求
+--------------
+
+下面介绍`LwqqAsyncEvset`的概念以及用法.`LwqqAsyncEvent/Evset`和
+`LwqqCommand(_C_)`为lwqq的两大基石.lwqq内部大量的使用了这些方便的工具来完成复杂
+的网络请求.`LwqqCommand`使得给回调函数增加参数特别方便,能够非常快速的修改函数原
+型.`LwqqAsyncEvent`则是提供了网络请求回调的通用方法,用来侦听一个网络事件非常方
+便.那么,如果是要同时侦听多个网络事件呢?这就是`LwqqAsyncEvset`出场的时候了.
+
+`LwqqAsyncEvset`就是`LwqqAsyncEvent`的集合.通过`lwqq_async_evset_add_event`将一
+个event加入evset.一个event只能加入一个evset,但是它依然可以自由的使用
+`lwqq_async_add_event_listener`来特别处理.当所有event都**finish**后,一个evset就
+被触发了.通过`lwqq_async_add_evset_listener`来指定回调参数.
+
+当一个evset被成功的触发后,它会被自动的释放内存.若是它一直没有能够触发,则成为了
+垃圾.
+
+下面用一个简单的示例来演示:假设我们要取得所有用户的昵称(long\_nick),可以同时申
+请大量的网络请求,然后集中处理(比如写数据库),这样能够保证数据库的高效.并且提供了
+一个保证:调用evset的回调的时候,一定已经全部获取了QQ号了.
+
+    #include<lwqq/lwdb.h>
+
+    static void all_qqnumber_got(LwqqClient* lc)
+    {
+        LwdbUserDB* db = lwdb_userdb_new("2501542492", NULL, 0);
+        LwqqBuddy* b;
+        lwdb_userdb_begin(db);
+        LIST_FOREACH(b,&lc->friends,entries){
+            lwdb_userdb_insert_buddy_info(db, b);
+        }
+        lwdb_userdb_commit(db);
+        lwdb_userdb_close(db);
+    
+    }
+
+    ///in main()
+    LwqqBuddy* b;
+    LwqqAsyncEvent* ev;
+    LwqqAsyncEvset* set = lwqq_async_evset_new();
+    LIST_FOREACH(b,&lc->friends,entries){
+        ev = lwqq_info_get_friend_qqnumber(lc, b);
+        lwqq_async_evset_add_event(set, ev);
+    }
+    lwqq_async_add_evset_listener(set, _C_(p,all_qqnumber_got,lc));
+
+最后使用`gcc eventloop.c -llwqq -lev`来编译.所有代码见
+[eventloop.c](example/eventloop.c)
+
+类似的还有很多大规模并发请求,如获取头像,获取昵称等等的很多地方都需要使用到
+`LwqqAsyncEvset`.同时,一些可并发的请求也可以用evset来加快速度,比如在登录时候好
+几个地方可以并发,如获取好友列表,获取群列表,获取讨论组列表这三个请求.最后,通过
+event和evset,可以构建一个复杂的具有敛散特征的网络请求拓扑图.
+
+数据库支持
+----------
+
+在上面的例子中已经用到了数据库支持了.因为QQ号请求不能频繁的发送,所以有必要在本
+地建立数据库做缓存.本节介绍数据库支持的原理和易于使用的数据库支持API.需要有一定
+的数据库知识.
