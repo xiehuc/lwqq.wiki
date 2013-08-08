@@ -58,6 +58,7 @@ static void input_cb(EV_P_ ev_io* w,int revents)
 static void poll_msg(LwqqClient* lc)
 {
     LwqqRecvMsg *recvmsg,*bak;
+    LwqqRecvMsgList* l = lc->msg_list;
     pthread_mutex_lock(&l->mutex);
     if (TAILQ_EMPTY(&l->head)) {
         pthread_mutex_unlock(&l->mutex);
@@ -93,7 +94,7 @@ static LwqqAction act = {
     .poll_msg = poll_msg,
     .poll_lost = poll_lost
 };
-
+#ifndef LOOP_EMBED
 static void all_qqnumber_got(LwqqClient* lc)
 {
     LwdbUserDB* db = lwdb_userdb_new("2501542492", NULL, 0);
@@ -105,13 +106,8 @@ static void all_qqnumber_got(LwqqClient* lc)
     lwdb_userdb_commit(db);
     lwdb_userdb_close(db);
 }
-
-int main(int argc,char** argv)
+static void startup(LwqqClient* lc)
 {
-    LwqqClient* lc = lwqq_client_new("2501542492", "1234567890");
-    login_process(lc);
-    info_process(lc);
-
     LwqqBuddy* b;
     LwqqAsyncEvent* ev;
     LwqqAsyncEvset* set = lwqq_async_evset_new();
@@ -120,10 +116,24 @@ int main(int argc,char** argv)
         lwqq_async_evset_add_event(set, ev);
     }
     lwqq_async_add_evset_listener(set, _C_(p,all_qqnumber_got,lc));
-    
+}
+int main(int argc,char** argv)
+{
+    LwqqClient* lc = lwqq_client_new("2501542492", "1234567890");
+    login_process(lc);
+    info_process(lc);
+#else
+void loop_process(LwqqClient* lc,void (*startup)(LwqqClient* lc))
+{
+#endif
+
+    //start async process
+    LWQQ_SYNC_END(lc);
     loop = ev_loop_new(EVBACKEND_POLL);
     lc->dispatch = local_dispatch;
     lc->action = &act;
+
+    lc->dispatch(_C_(p,startup,lc));
 
     ev_io io;
     io.data = lc;
@@ -133,5 +143,7 @@ int main(int argc,char** argv)
     ev_run(loop, 0);
     ev_loop_destroy(loop);
 
+#ifndef LOOP_EMBED
     logout_process(lc);
+#endif
 }

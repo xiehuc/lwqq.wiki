@@ -15,12 +15,14 @@ int main(int argc,char * argv)
     LwqqErrorCode err = LWQQ_EC_OK;
     int login = 1;
     while(login){
+        err = 0;
         lwqq_login(lc, LWQQ_STATUS_ONLINE, &err);
 
         char vcode[5] = {0};
         switch(err){
             case LWQQ_EC_LOGIN_NEED_VC:
                 lwqq_util_save_img(lc->vc->data, lc->vc->size, "verify.jpg", NULL);
+                system("xdg-open verify.jpg");
                 printf("Input Verify:");
                 scanf("%s",vcode);
                 lc->vc->str = s_strdup(vcode);

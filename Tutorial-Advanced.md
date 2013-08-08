@@ -47,7 +47,7 @@
 处理代码.为了能够在eventloop中任意的切换,一种简单有效的方式是使用一个很小的计时
 器timer,因为时间很短,所以可以基本保证执行代码不会有很大的延迟.因为timer是在
 eventloop中的.所以一定可以保证timer是在对应的eventloop所在的线程执行的.因此可以
-保证切换eventloop.
+保证切换eventloop.所以一次dispatch就等于设置了一个计时器.
 
 lwqq当需要使用自己的eventloop时候会调用`lwqq_async_dispatch`.当需要使用主线程会
 调用`lc->dispatch`.因此你需要做的是覆盖`lc->dispatch`,添加一个主eventloop的
@@ -191,8 +191,9 @@ LwqqAction提供了很多有用的调用,如poll有消息来到的`poll_msg`,掉
 `lwqq_async_add_event_listener`来特别处理.当所有event都**finish**后,一个evset就
 被触发了.通过`lwqq_async_add_evset_listener`来指定回调参数.
 
-当一个evset被成功的触发后,它会被自动的释放内存.若是它一直没有能够触发,则成为了
-垃圾.
+当一个evset被成功的触发后,它会被自动的释放内存.一个特殊情况是,如果一个evset没有
+添加任何事件,那么在`lwqq_async_add_evset_listener`时候就会被删除了.所以总是先加
+入事件后指定回调函数.
 
 下面用一个简单的示例来演示:假设我们要取得所有用户的昵称(long\_nick),可以同时申
 请大量的网络请求,然后集中处理(比如写数据库),这样能够保证数据库的高效.并且提供了
@@ -213,15 +214,37 @@ LwqqAction提供了很多有用的调用,如poll有消息来到的`poll_msg`,掉
     
     }
 
-    ///in main()
-    LwqqBuddy* b;
-    LwqqAsyncEvent* ev;
-    LwqqAsyncEvset* set = lwqq_async_evset_new();
-    LIST_FOREACH(b,&lc->friends,entries){
-        ev = lwqq_info_get_friend_qqnumber(lc, b);
-        lwqq_async_evset_add_event(set, ev);
+    static void startup(LwqqClient* lc)
+    {
+        LwqqBuddy* b;
+        LwqqAsyncEvent* ev;
+        LwqqAsyncEvset* set = lwqq_async_evset_new();
+        LIST_FOREACH(b,&lc->friends,entries){
+            ev = lwqq_info_get_friend_qqnumber(lc, b);
+            lwqq_async_evset_add_event(set, ev);
+        }
+        lwqq_async_add_evset_listener(set, _C_(p,all_qqnumber_got,lc));
     }
-    lwqq_async_add_evset_listener(set, _C_(p,all_qqnumber_got,lc));
+
+    ///in main()
+    lc->dispatch(_C_(p,startup,lc));
+
+    ///<startup local event loop>///
+
+需要注意的是,异步loop必须尽早启动,为了能够配合lwqq开启的异步,让整个事件循环能够
+流动起来.但是一旦loop启动后,就会阻塞主线程,就没有机会再执行其它的初始化代码了.
+所以通常的做法是在启动loop之前先设置好一个timer,因为此时loop还没有启动,所以
+timer是阻塞在事件队列中的.当启动了loop之后,首先检查timer,会发现早就超时了.于是
+赶紧执行回调.就成功的进入到了初始化回调函数中了.
+
+那为什么要使用这种迂回的方式?而不是直接把初始化代码方在启动loop之前?因为每一个
+lwqq网络调用都会伴随着产生一次dispatch,又因为此时loop还没有运行,则会堆积大量的
+timer.不仅如此,堆积的事件成份很复杂,可能还有io事件等等.所以此时再开启loop会很容
+易产生各种错误.至少在libev中是这样的.前面用的方式虽然也是预先设置一个timer,但是
+没有堆积成份复杂的事件,所以是正确的.等到回调到初始化函数中的时候,实际上loop已经
+启动了.也就是一种延迟初始化的思想.
+
+在gui环境中,因为已经开启了ui的eventloop,所以此时就不再涉及loop的启动顺序的问题.
 
 最后使用`gcc eventloop.c -llwqq -lev`来编译.所有代码见
 [eventloop.c](example/eventloop.c)
@@ -231,9 +254,64 @@ LwqqAction提供了很多有用的调用,如poll有消息来到的`poll_msg`,掉
 几个地方可以并发,如获取好友列表,获取群列表,获取讨论组列表这三个请求.最后,通过
 event和evset,可以构建一个复杂的具有敛散特征的网络请求拓扑图.
 
+异步开启的顺序
+-------------
+
+异步过程也必须严格按照一定的顺序开启,否则容易出现问题.在以下简单总结以下:
+
+1.  开启异步的flag      : `LWQQ_SYNC_END(lc);`
+2.  创建异步loop        : `loop = ev_loop_new(EVBACKEND_POLL);`
+3.  指定dispatch        : `lc->dispatch = local_dispatch;`
+4.  指定其它初始化函数  : `lc->dispatch(_C_(p,startup,lc));`
+5.  启动异步loop:       : `ev_run(loop, 0);`
+
+其顺序的确定根据 1. 启动loop后会阻塞主线程,故必须放在最后 2. 其它初始化要求已经
+启动loop 
+
 数据库支持
 ----------
 
 在上面的例子中已经用到了数据库支持了.因为QQ号请求不能频繁的发送,所以有必要在本
 地建立数据库做缓存.本节介绍数据库支持的原理和易于使用的数据库支持API.需要有一定
 的数据库知识.
+
+数据库支持都默认编译进了liblwqq中,所以直接包含头文件`<lwqq/lwdb.h>`来启用数据库
+.因为一些历史原因,数据库类被成为LwdbUserDB.每一个账户都对应一个db.另外还有一个
+LwdbGlobalDB.是为了兼容旧程序的类,本身没有被维护了,不保证能用.
+
+创建lwdb可以使用`LwdbUserDB* db = lwdb_userdb_new(qqnum, NULL, 0);`
+其中第二个参数是文件夹路径.使用NULL则直接使用默认路径.Linux中为
+`${HOME}/.config/lwqq`,Windows中为`%APPDATA%/lwqq`(大概).
+
+为了能够正确的使用QQ号缓存功能,必须按照一定的顺序来完成一系列步骤.否则则会出现
+数据混乱:
+
+1.  使用`lwqq_info_get_friends`从服务器获取好友列表
+2.  使用用flush擦除数据库中旧的数据
+3.  在本地数据库查找QQ号并写入LwqqClient
+4.  在本地数据库查找好友信息并更新LwqqBuddy和LwqqGroup
+5.  需要更新的内容和有二义性的内容则发送网络请求
+6.  当全部下载完成后把更新部分的内容写回数据库
+
+下面是对该过程的详细解释:
+
+1.  如果先用数据库中的内容来初始化`LwqqClient`,当从网络获取好友列表后,则无法区
+    分那些本来已经被删除的好友.
+2.  为了能够保证数据的及时更新,同时又避免大量的网络通信,通过擦除最旧的n个数据.
+    那么从网络上再把这些数据的最新内容下载回来,如此就形成了一个循环.保证了数据
+    一定能够在某个时候得到更新.`lwdb_userdb_flush_buddies`和
+    `lwdb_userdb_flush_groups`是擦除最后@last个信息超过@day的条目.擦除只是表示
+    如昵称,等级之类的信息过于陈旧了.但是QQ号是一定不会受到影响的.
+3.  使用`lwdb_userdb_query_qqnumbers`可以一次性将所有的好友和群的QQ号填充.如果
+    没有找到该好友或群,则它的`last_modify`被设置为`LWQQ_LAST_MODIFY_UNKNOW`,如
+    果它是已经被擦除了.则它的`last_modify`被设置为`LWQQ_LAST_MODIFY_RESET`,表明
+    需要手工更新数据.
+4.  `lwdb_userdb_query_buddy`和`lwdb_userdb_query_group`是根据QQ号来工作的,为了
+    能够顺利更新数据,必须保证通过(3)获取到了QQ号码.
+5.  当`last_modify`为`LWQQ_LAST_MODIFY_UNKNOW`时,需要同时下载QQ号和其它信息.可
+    以使用`LwqqAsyncEvset`来完成.当`last_modify`为`LWQQ_LAST_MODIFY_RESET`时,只
+    需要下载其它信息.
+6.  通过`lwdb_userdb_insert_buddy`和`lwdb_userdb_insert_group`来更新数据库.你可
+    以总是使用insert而不是update,update在数据库没有条目的时候会出错.
+
+
