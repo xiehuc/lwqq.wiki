@@ -314,4 +314,11 @@ LwdbGlobalDB.是为了兼容旧程序的类,本身没有被维护了,不保证�
 6.  通过`lwdb_userdb_insert_buddy`和`lwdb_userdb_insert_group`来更新数据库.你可
     以总是使用insert而不是update,update在数据库没有条目的时候会出错.
 
+在一些insert和query的函数中可以开启SQLite的事务功能,从而大幅度优化sql执行.如:
 
+    lwdb_userdb_begin(db);
+    <<here to insert or query>>
+    lwdb_userdb_commit(db);
+
+所以最好将sql相关代码集中到一起处理.其实现是通过指定`enable_cache`来缓存sql,从
+而在开启事务的条件下重复执行同样的操作,能直接从缓存中取出预编译好的sql.
