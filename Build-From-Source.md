@@ -19,7 +19,7 @@ Build On Windows
 
 ### instruction ###
 
-* 支持程序：安装windows版本的[cmake](http://www.cmake.org/files/v2.8/cmake-2.8.11.2-win32-x86.exe)和[mingw32](http://sourceforge.net/projects/mingw/files/latest/download?source=files),并且设置好环境变量.
+* 支持程序：安装windows版本的[cmake](http://www.cmake.org/files/v2.8/cmake-2.8.11.2-win32-x86.exe)和[mingw32](http://sourceforge.net/projects/mingw/files/latest/download?source=files),并且设置好环境变量.注意，在Cygwin中的mingw32和直接安装的mingw32是不一样的环境。为了避免不必要的麻烦，推荐在后者的环境中编译。
 
 * 异步的支持：Windows平台上不支持libev，所以可以使用替代的libuv或者是完全禁用异步。如果是要在其它程序中引用liblwqq库，还可以通过async_impl.h使用其它的异步库。详见API。
 
