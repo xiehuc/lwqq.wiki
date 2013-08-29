@@ -19,7 +19,7 @@ Build On Windows
 
 ### instruction ###
 
-* 支持程序：安装windows版本的[cmake](http://www.cmake.org/files/v2.8/cmake-2.8.11.2-win32-x86.exe)和[mingw32](http://sourceforge.net/projects/mingw/files/latest/download?source=files),并且设置好环境变量.注意，在Cygwin中的mingw32和直接安装的mingw32是不一样的环境。为了避免不必要的麻烦，推荐在后者的环境中编译。
+* 支持程序：安装windows版本的[cmake](http://www.cmake.org/files/v2.8/cmake-2.8.11.2-win32-x86.exe)和[mingw32](http://sourceforge.net/projects/mingw/files/latest/download?source=files),并且设置好环境变量.注意，在Cygwin中的mingw32和直接安装的mingw32是不一样的环境。为了避免不必要的麻烦，推荐在后者的环境中编译。另外msys并不会直接找到mingw，需要先在Windows的环境变量中加入X:/mingw/bin即可。
 
 * 异步的支持：Windows平台上不支持libev，所以可以使用替代的libuv或者是完全禁用异步。如果是要在其它程序中引用liblwqq库，还可以通过async_impl.h使用其它的异步库。详见API。
 
@@ -31,7 +31,7 @@ Build On Windows
 
 * 从[这里](http://curl.haxx.se/gknw.net/7.31.0/dist-w32/curl-7.31.0-devel-mingw32.zip)下载libcurl,并且解压之后放在`win32-dev/libcurl`目录下面.并且将其中的`lib/libcurldll.a`更改为`lib/libcurl.dll.a`为了使得cmake能够顺利的找到预编译的dll符号链接.
 
-* 从[这里](http://www.sqlite.org/2013/sqlite-dll-win32-x86-3071700.zip)下载sqlite3,并且解压之后放在`win32-dev/sqlite`目录下面
+* 从[这里](http://www.sqlite.org/2013/sqlite-dll-win32-x86-3080000.zip)和[这里](http://www.sqlite.org/2013/sqlite-amalgamation-3080000.zip)分别下载sqlite3的预编译文件和头文件,并且解压之后放在`win32-dev/sqlite3`目录下面
 
 * 从[这里](http://gnuwin32.sourceforge.net/downlinks/zlib-bin-zip.php)和[这里](http://gnuwin32.sourceforge.net/downlinks/zlib-lib-zip.php)分别下载zlib的dll和头文件,并且解压之后放在`win32-dev/zlib`目录下面
 
