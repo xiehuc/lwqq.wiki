@@ -35,6 +35,10 @@ Build On Windows
 
 * 从[这里](http://gnuwin32.sourceforge.net/downlinks/zlib-bin-zip.php)和[这里](http://gnuwin32.sourceforge.net/downlinks/zlib-lib-zip.php)分别下载zlib的dll和头文件,并且解压之后放在`win32-dev/zlib`目录下面
 
+### prepare directly ###
+
+为了方便大家，也可以直接在[这里](http://www.kuaipan.cn/file/id_25315138538047088.htm)下载整理好的依赖，并且直接解压到win32-dev文件夹
+
 ### build ###
 
 打开一个Mingw Shell(也被称作MSYS),然后打开`lwqq_root/lwqq`目录,输入：
