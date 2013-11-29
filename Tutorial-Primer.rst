@@ -16,6 +16,7 @@
 引入头文件``<lwqq/lwqq.h>`` 然后创建一个LwqqClient:
 
 .. code-block:: c
+
     #include <lwqq/lwqq.h>
     int main(int argc,char * argv)
     {
@@ -39,7 +40,8 @@
 
 lwqq在初始化的时候使用异步,使用下面的方式来设置为同步:
 
-.. code-block:: c
+.. hilight:: c
+
     LWQQ_SYNC_BEGIN(lc);
     <sync code area>
     LWQQ_SYNC_END(lc);
