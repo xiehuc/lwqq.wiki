@@ -273,7 +273,6 @@ lwqq已经内置了数据库的支持,可以方便的完成这个功能
 此时就会新开一个线程用于poll轮循.然后在主函数中继续执行检查循环,如下:
 
 .. code-block:: c
-    :emphasize-lines: 2,5
     
     while(1){
         LwqqRecvMsg *recvmsg;
