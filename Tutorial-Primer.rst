@@ -117,8 +117,6 @@ lwqq在初始化的时候使用异步,使用下面的方式来设置为同步::
 
 执行 ``./login_demo`` 就可以看到登录成功的提示啦::
 
-.. raw::
-
     [login stage 1:get webqq version]
     
     https://ssl.ptlogin2.qq.com/check?uin=<qqnum>&appid=1003903
@@ -169,7 +167,7 @@ lwqq已经内置了数据库的支持,可以方便的完成这个功能
 大部分网络请求都需要获取错误号,以便判断是否成功的执行,如果错误那么错误又是什么.
 在旧的API接口中,通常使用一个 ``LwqqErrorCode *err`` 的参数来获取错误号.但是新的API
 接口中没有相应的参数.这里需要使用异步的书写方式,才能成功获取到,因为此处没有使用
- ``LWQQ_SYNC_END(lc)`` 来关闭同步方式.所以虽然这里书写方式是异步的,但是其实依然是同
+``LWQQ_SYNC_END(lc)`` 来关闭同步方式.所以虽然这里书写方式是异步的,但是其实依然是同
 步调用.
 
 那么这里为什么需要首先介绍这种混合模式而不直接开启异步呢?因为这里和异步方式设计
@@ -250,7 +248,7 @@ lwqq已经内置了数据库的支持,可以方便的完成这个功能
 封装了一下. ``_C_`` 宏被称为不定参回调,它的好用不亲自尝试一下是体会不到的:).它的第
 一个参数是回调函数模板,例如p表示只有一个指针,即 ``(void*)`` ,2p表示有两个指针作为参
 数,即 ``(void*,void*)`` ,2pi表示两个指针后一个int参数.最多到4p.其实展开之后是对应的
- ``vp_func_##`` 所以要是你觉得参数还不够的话,可以自己写一个 ``vp_func_2pl3i`` 的参数模
+``vp_func_##`` 所以要是你觉得参数还不够的话,可以自己写一个 ``vp_func_2pl3i`` 的参数模
 板.表示 ``(void*,void*,long,int,int,int)`` 的参数列表.因为指针的长度都是一样的,所以
 无论是 ``LwqqAsyncEvent*`` 还是 ``LwqqClient*`` 都可以用等数量的p
 
@@ -274,34 +272,34 @@ lwqq已经内置了数据库的支持,可以方便的完成这个功能
 
 此时就会新开一个线程用于poll轮循.然后在主函数中继续执行检查循环,如下:
 
-.. code-block: c
-    :linenos:
-
-    1    while(1){
-    2        LwqqRecvMsg *recvmsg;
-    3        pthread_mutex_lock(&l->mutex);
-    4        if (TAILQ_EMPTY(&l->head)) {
-    5            /* No message now, wait 100ms */
-    6            pthread_mutex_unlock(&l->mutex);
-    7            usleep(100000);
-    8            continue;
-    9        }
-    10       recvmsg = TAILQ_FIRST(&l->head);
-    11       TAILQ_REMOVE(&l->head,recvmsg, entries);
-    12       pthread_mutex_unlock(&l->mutex);
-    13       if(lwqq_mt_bits(recvmsg->msg->type) == LWQQ_MT_MESSAGE){
-    14           LwqqMsgMessage* msg = (LwqqMsgMessage*)recvmsg->msg;
-    15           LwqqMsgContent* c;
-    16           TAILQ_FOREACH(c, &msg->content, entries){
-    17               if(c->type == LWQQ_CONTENT_STRING){
-    18                   printf("%s",c->data.str);
-    19               }
-    20           }
-    21           printf("\n");
-    22       }
-    23       lwqq_msg_free(recvmsg->msg);
-    24       s_free(recvmsg);
-    25   }
+.. code-block:: c
+    :emphasize-lines: 2,5
+    
+    while(1){
+        LwqqRecvMsg *recvmsg;
+        pthread_mutex_lock(&l->mutex);
+        if (TAILQ_EMPTY(&l->head)) {
+            /* No message now, wait 100ms */
+            pthread_mutex_unlock(&l->mutex);
+            usleep(100000);
+            continue;
+        }
+        recvmsg = TAILQ_FIRST(&l->head);
+        TAILQ_REMOVE(&l->head,recvmsg, entries);
+        pthread_mutex_unlock(&l->mutex);
+        if(lwqq_mt_bits(recvmsg->msg->type) == LWQQ_MT_MESSAGE){
+            LwqqMsgMessage* msg = (LwqqMsgMessage*)recvmsg->msg;
+            LwqqMsgContent* c;
+            TAILQ_FOREACH(c, &msg->content, entries){
+                if(c->type == LWQQ_CONTENT_STRING){
+                    printf("%s",c->data.str);
+                }
+            }
+            printf("\n");
+        }
+        lwqq_msg_free(recvmsg->msg);
+        s_free(recvmsg);
+    }
 
 从第2-12行是使用互斥锁来获取一个RecvMsg对象,第13行检查recvmsg的类型是否是Message类型,
 然后强制转换结构体并取得Content列表.最后把所有是字符串的打印出来.
