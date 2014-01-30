@@ -11,10 +11,10 @@ Contents:
 .. toctree::
    :maxdepth: 2
 
+   About-Help
    Build-From-Source
    Tutorial
-
-
+   Design-Events
 
 Indices and tables
 ==================

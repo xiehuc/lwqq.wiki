@@ -18,10 +18,15 @@ build
 
 .. code-block:: bash
 
-    mkdir build;cd build;
-    cmake ..
-    make
-    sudo make install
+    $ mkdir build;cd build;
+    $ cmake ..
+    $ make
+    $ sudo make install
+
+Build On Mac OSX
+----------------
+
+在Mac平台的编译方法和Linux的类似，
 
 Build On Windows
 ----------------

@@ -105,8 +105,11 @@ latex:
 
 latexpdf:
 	$(SPHINXBUILD) -b latex $(ALLSPHINXOPTS) $(BUILDDIR)/latex
+	sed -i -e '/inputenc/d' -e '/DeclareUnicodeCharacter/d' $(BUILDDIR)/latex/lwqq.tex
 	@echo "Running LaTeX files through pdflatex..."
-	$(MAKE) -C $(BUILDDIR)/latex all-pdf
+	#$(MAKE) -C $(BUILDDIR)/latex all-pdf
+	xelatex lwqq.tex
+	xelatex lwqq.tex
 	@echo "pdflatex finished; the PDF files are in $(BUILDDIR)/latex."
 
 text:
