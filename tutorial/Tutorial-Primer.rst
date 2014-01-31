@@ -1,4 +1,4 @@
-
+=========
 基本教程
 =========
 
@@ -109,7 +109,7 @@ lwqq在初始化的时候使用异步,使用下面的方式来设置为同步::
         lwqq_logout(lc, NULL);
     lwqq_client_free(lc);
 
-最后所有代码如同 `login.c <example/login.c>`_ 所示.
+最后所有代码如同 :download:`login.c <example/login.c>` 所示.
 
 简单的登录过程先说到这里,下面用以下的命令来编译::
 
@@ -305,4 +305,4 @@ lwqq已经内置了数据库的支持,可以方便的完成这个功能
 从第2-12行是使用互斥锁来获取一个RecvMsg对象,第13行检查recvmsg的类型是否是Message类型,
 然后强制转换结构体并取得Content列表.最后把所有是字符串的打印出来.
 
-最后所有代码如同 `info.c <example/info.c>`_ 所示.
+最后所有代码如同 :download:`info.c <example/info.c>` 所示.

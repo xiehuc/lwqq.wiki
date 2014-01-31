@@ -6,15 +6,13 @@
 Welcome to lwqq's documentation!
 ================================
 
-Contents:
-
 .. toctree::
    :maxdepth: 2
 
    About-Help
    Build-From-Source
-   Tutorial
-   Design-Events
+   tutorial/index
+   design/index
 
 Indices and tables
 ==================
