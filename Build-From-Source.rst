@@ -40,7 +40,7 @@ instruction
   。为了避免不必要的麻烦，推荐在后者的环境中编译。另外msys并不会直接找到mingw，
   需要先在Windows的环境变量中加入X:/mingw/bin即可。
 
-* 异步的支持：Windows平台上不支持libev，所以可以使用替代的libuv或者是完全禁用异
+* 异步的支持：Windows平台上不支持libev(自己编译出来的没有backends)，所以可以使用替代的libuv或者是完全禁用异
   步。如果是要在其它程序中引用liblwqq库，还可以通过async_impl.h使用其它的异步库
   。详见API。
 
