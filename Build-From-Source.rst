@@ -81,12 +81,28 @@ build
 
     mkdir build;
     cd build;
-    cmake .. -G "MSYS Makefiles" -DWIN32_LIBS_DIR=`lwqq_root/win32-dev` -DWITHOUT_ASYNC=On -DWITH_LIBEV=Off -DWITH_LIBUV=Off
+    cmake .. -G "MSYS Makefiles" -DWIN32_LIBS_DIR=`lwqq_root/win32-dev` -DWITHOUT_ASYNC=On -DWITH_LIBUV=Off
     make
 
 然后就可以在 ``build/lib`` 目录下找到liblwqq.dll，以及在 ``build/src`` 目录下面找到lwqq-cli.exe了.
 
 注意:因为cmake使用cache的方式记忆设置,所以容易出现混乱,可以删除CmakeCache.txt之后重头编译.
+
+build with libuv
+#################
+
+build libuv
+^^^^^^^^^^^^^
+
+首先下载libuv的源码包，解压到lwqq_root/win32-dev/libuv下面，然后先用git clone gyp 准备好gyp，安装好python2.7 libuv目前只能在visual studio下编译.mingw编译会出现错误。所以我们执行
+
+$ vcbuild.bat release x86 shared 
+
+编译libuv，测试只能编译动态链接库，编译静态链接库的话mingw会无法链接。如果出现编译错误。不用管。因为是在run-test子项目出错的。我们只需要libuv。
+
+在上一步的cmake中直接输入：会自动检测libuv是否存在并启用。
+ cmake .. -G "MSYS Makefiles" -DWIN32_LIBS_DIR=`lwqq_root/win32-dev`
+也可以使用-DWITH_LIBUV=On强制打开
 
 run
 ####
