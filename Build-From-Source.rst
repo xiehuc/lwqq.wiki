@@ -2,26 +2,118 @@
 Build
 ======
 
-
 Build On Linux
 ---------------
 
 instruction
 #############
 
-在linux上编译非常简单,在linux上可以任意的选择libev和libuv作为异步库,因为libuv一般还没有进入源中,需要自己编译.所以一般使用libev.
 
-输入 ``sudo apt-get install libcurl4-openssl-dev libsqlite3-dev zlib-dev`` 安装依赖的库
+安装下列软件包(注意你的发行版可能使用与此不同的包名)
+
+依赖的包有::
+
+   gcc g++ make cmake pkg-config glib(开发包) curl(开发包) libpurple(开发包) sqlite3(开发包) zlib(开发包)
+
+可选包(现在不安装基本上用不了了)::
+   
+   js(开发包) libev(开发包)
+
+在linux上编译非常简单,在linux上可以任意的选择libev和libuv作为异步库,因为libuv一
+般还没有进入源中,需要自己编译.所以一般使用libev.
+
+例如,在 Ubuntu/Debian 上，可以用以下命令安装依赖的库::
+
+   $ sudo apt-get install build-essential cmake pkg-config libcurl4-openssl-dev
+   libsqlite3-dev libmozjs185-dev libev-dev
+
+在Fedora上,可以使用以下命令安装::
+
+   $ sudo yum install gcc gcc-c++ make cmake pkgconfig libcurl-devel
+   sqlite-devel zlib-devel js-devel
+
+注意推荐使用 curl>=7.22.0，否则图片收发可能有问题。
 
 build
 #######
 
-.. code-block:: bash
+可以下载zip包或者使用git clone 命令::
 
     $ mkdir build;cd build;
     $ cmake ..
     $ make
     $ sudo make install
+
+需要注意,可以使用 ``cmake .. -DCMAKE_INSTALL_PREFIX=/usr`` 来指定安装到/usr目录
+下.或者在 **~/.profile** 文件中加入 ``export
+LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH`` 才能在桌面(如pidgin)中加载
+liblwqq.so成功
+
+option
+########
+
+编译成功以后会出现如下的提示：需要特别注意::
+
+   ================lwqq flags=====================
+   -- With Libev (Option)     : ON
+   -- With Mozjs (Option)     : ON
+   -- Build Document (Option) : OFF
+   ===============================================
+
+表示开启了Libev和Mozjs两个编译选项,另外不会编译文档.选项都是自动检测开启的,即如
+果你的系统中安装了相应的package,则自动打开,否则关闭.详细的选项说明如下:
+
++  **With Libev** : 可以减少UI的卡顿问题，会自动检测是否安装了libev-dev包来自动
+   启用。 因为一些系统如ubuntu的libcurl的dns查询是同步方式的,所以在网络环境差的
+   时候容易 卡UI.libev能够有效的解决这种问题.但是鉴于平时测定单纯用libpurple的
+   eventloop的效能也不算太差,所以libev使 用可选方式支持.
++  **With Mozjs** : 提供javascript解析hash.js的能力，能够快速应对webqq更新js的
+   情况而无需重新编译。（不过最近webqq更新js的频率变低了),支持mozjs185和
+   mozjs17两种,默认以mozjs17优先
+
+可以使用 ``cmake .. -DWITH_{...}`` 来强制打开关闭选项.例如当你编译之后才安装的
+依赖包,由于自动检测已经关闭选项了.所以使用:: 
+
+   cmake ..  -DWITH_LIBEV=On -DWITH_MOZJS=On
+
+来重新打开,最后的是否成功打开可以参考提示信息.
+
+For CentOS Users
+###################
+
+由于Centos上面的很多包都太老了,导致没有mozjs185,这里需要说明的是,这里需要说明的
+是,我只能尽量去向后兼容,对于做到对centos现有的兼容程度已经付出了很多的劳动,而且
+始终没有办法避免包太老的问题,我已经决定不再 **回复centos编译问题提出的任何
+issue** ,请自行解决,现在还有很多人没有明白mozjs185是怎么回事:
+
+1.  mozjs185包是 **可选** 的
+2.  开启了mozjs185包的好处是以后在webqq更换了hash校验之后能很快重新登录,并且是
+    对用户透明的.因为这里需要别人先发issue说hash函数更新了,我去从官网的js中把
+    hash相关的趴下来,放到sae中,然后其它用户在下次登录的时候会自动从sae下载
+    hash.js从而顺利验证.
+3.  不开启mozjs185不影响平时的使用,但是在webqq更换了hash校验之后就会提示错误,并
+    且只有等到我把js翻译成c语言,然后放到github上,再由自己重新编译源代码或者是等
+    待别人打包好的二进制包.所以周期比较长
+4.  把js翻译成c的工作我以后会越来越少做,因为我相当于是义务性质的工作,想翻译或者
+    是不想翻译是我的事,因为我已经提供了更好的解决方案,至于自己因为包太老的原因
+    我只能表示我已经尽力的,翻译js的工作是重复的,多余的.如果是你觉得我十分的懒惰
+    ,或者是性格恶劣或者是不够意思,我想说"这里是开放的平台",请不要把压力都集中在
+    某一个人上面,因为 **完全可以提交patch** ,这个项目开了这么久了 **也没见多少
+    人pull request** ,这个开源的气氛完全没有.
+
+其实我还有很多想说的,但是我说了结果肯定会引起不愉快的,所以我还是先闭口吧.
+
+我随便找了一个centos可用的mozjs,可以用下面的方法安装::
+
+   #yum localinstall
+   http://packages.squiz.net/centos/5/x86_64/mozjs17-devel-17.0.0-4.el5.centos-squiz.x86_64.rpm
+   http://packages.squiz.net/centos/5/x86_64/mozjs17-17.0.0-4.el5.centos-squiz.x86_64.rpm
+
+其它的步骤就和上面的一样了.
+
+另外,可能centos上需要 **make两次** 才能编译,这个可能是cmake2.6的问题,cmake2.6实
+在是太老了,我在其它系统上面也没有遇到问题,所以就没有去排查了.应该不是我配置写得
+不好的原因.
 
 Build On Mac OSX
 ----------------
