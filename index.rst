@@ -11,8 +11,8 @@ Welcome to lwqq's documentation!
 
    About-Help
    Build-From-Source
-   tutorial/index
-   design/index
+   pages/tutorial
+   pages/design
 
 Indices and tables
 ==================

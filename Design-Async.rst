@@ -24,7 +24,7 @@
 它任务入回调函数则放在主线程的事件循环中运行。它们之间的交替是通过计时器来实现
 的。（libev由于计时器不可重叠，是用pipe来触发的）:
 
-.. image:: ../graph/two-threads.png
+.. image:: graph/two-threads.png
 
 ``lwqq_async_dispatch`` 函数将为一个LwqqCommand添加一个很短的计时器，然后保证在
 网络线程中执行， ``lc->dispatch`` 是一个函数指针，将为一个LwqqCommand添加一个很

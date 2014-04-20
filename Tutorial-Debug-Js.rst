@@ -7,7 +7,7 @@
 
 首先，打开chromium的 ``审查元素`` 面板，快捷键是 ``Ctrl+Shift+I`` 
 
-.. image:: ../graph/inspect-panel.png
+.. image:: graph/inspect-panel.png
 
 其中重要的几个,从右到左分别是:
 
@@ -33,7 +33,7 @@ Webqq就可以看作是所有网络通信的集合. 所以我们通过模仿这�
 下面我们就以 ``get_user_friends2`` 来讲解. 选取之后, 右边会展开详细
 内容:
 
-.. image:: ../graph/network-panel.png
+.. image:: graph/network-panel.png
 
 Headers
 ########
@@ -61,7 +61,7 @@ Response
 对大部分格式进行处理,以比较好的形式显示出来.而Resonpse则是显示的原
 始的纯文本内容. 
 
-.. image:: ../graph/network-response.png
+.. image:: graph/network-response.png
 
 如果hash函数错误了,返回的内容就如同 ``{"retcode":50}`` . 可以看到,大部分
 服务器的响应都是Json格式. 内容非常的清晰.
@@ -74,7 +74,7 @@ Response
 
 在这里，以调试hash函数为例子，讲解Sources面板的使用方法。
 
-.. image:: ../graph/source-panel.png
+.. image:: graph/source-panel.png
 
 Sources面板分为三个部分，左边是文件浏览窗口，中间是代码窗口，右边是功能
 区域。
@@ -97,7 +97,7 @@ BreakPoint and CallStack
 首先，从Network的Initiator中定位到proxy.html中的发送请求的代码。然后在代码区
 左边加上断点（行号附近），这里是 ``httpRequest.send(options.data)``
 
-.. image:: ../graph/network-initiator.png
+.. image:: graph/network-initiator.png
 
 然后重新登录WebQQ，这个时候，你会发现，无论什么请求都在触发这个断点，这个时候
 就会想到条件断点功能啦。首先寻找条件表达式：将鼠标移动到options上面，可以看到
@@ -109,7 +109,7 @@ BreakPoint and CallStack
 继续执行代码。需要注意，proxy.html有好几个文件。一定要在正确的文件上添加断点
 否则是不可能触发的。
 
-.. image:: ../graph/source-breakpoint.png
+.. image:: graph/source-breakpoint.png
 
 然后在右边的 ``Call Stack`` 中可以看到调用栈。从上往下越来越旧。经过几行之后可以找
 到eqq.all.js文件。
@@ -117,7 +117,7 @@ BreakPoint and CallStack
 需要理解为何我们使用CallStack,因为它提供了一种方式,在我们对整个系统都完全没有
 任何了解的情况下,调用栈能够提供给我们系统是如何运行的,这样的信息.
 
-.. image:: ../graph/source-callstack.png
+.. image:: graph/source-callstack.png
 
 最上面的一部分是proxy相关的基础调用,所以我们不用管它. 最下面的一部分是进入点
 可以认为是回调开始.所以我们也可以不用管它,所以最后的结果就集中在了eqq.all.js
@@ -140,7 +140,7 @@ BreakPoint and CallStack
 所以这里hash函数就是P函数。此时如果再搜索是找不到的。这里就在该行再加一个断点。
 并重新登录QQ.触发断点之后，将鼠标指向P，然后把滚动条拖到最右边，就可以看到源文本链接：
 
-.. image:: ../graph/source-hash.png
+.. image:: graph/source-hash.png
 
 点击链接之后。就可以看到hash函数的源文本了，赶快保存下来然后该怎么办怎么办了。
 
