@@ -44,10 +44,13 @@ build
     $ make
     $ sudo make install
 
-需要注意,可以使用 ``cmake .. -DCMAKE_INSTALL_PREFIX=/usr`` 来指定安装到/usr目录
-下.或者在 **~/.xprofile** 文件中加入 ``export
-LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH`` 才能在桌面(如pidgin)中加载
-liblwqq.so成功
+
+.. note::
+
+   需要注意,可以使用 ``cmake .. -DCMAKE_INSTALL_PREFIX=/usr`` 来指定安装到/usr
+   目录下.或者在 **~/.xprofile** 文件中加入 ``export
+   LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH`` 才能在桌面(如pidgin)中加载
+   liblwqq.so成功
 
 option
 ########

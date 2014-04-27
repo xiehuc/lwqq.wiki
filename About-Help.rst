@@ -8,11 +8,13 @@
 
 lwqq 库 是基于 webqq 设计的一套 c 语言函数库，提供python语言的绑定（暂定），
 
-原作者: mathslinux <riegamaths@gmail.com>
-        xiehuc     <xiehuc@gmail.com>
+:Authors: 
+   mathslinux <riegamaths@gmail.com>
+   xiehuc     <xiehuc@gmail.com>
 
-项目主页: https://github.com/mathslinux/lwqq
-          https://github.com/xiehuc/lwqq
+:Homepage: 
+   https://github.com/mathslinux/lwqq
+   https://github.com/xiehuc/lwqq
 
 如何获取帮助
 =============

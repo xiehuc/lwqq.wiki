@@ -9,15 +9,15 @@ Welcome to lwqq's documentation!
 .. toctree::
    :maxdepth: 2
 
-   About-Help
+   pages/intro
    Build-From-Source
    pages/tutorial
    pages/design
 
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
-
+.. Indices and tables
+.. ==================
+.. 
+.. * :ref:`genindex`
+.. * :ref:`modindex`
+.. * :ref:`search`
+.. 
