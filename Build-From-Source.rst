@@ -129,6 +129,8 @@ Build On Mac OSX
 
 在Mac平台的编译方法和Linux的类似，
 
+注意：如果是使用了brew，那么在执行install的时候不必加上sudo，直接使用 ``make install`` 即可。
+
 Build On Windows
 ----------------
 
