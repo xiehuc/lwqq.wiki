@@ -71,6 +71,15 @@ option
    情况而无需重新编译。（不过最近webqq更新js的频率变低了),支持mozjs185和
    mozjs17两种,默认以mozjs17优先
 
+.. note::
+
+   令人意外的是，Libev不是必选的依赖，如果在没有开启Libev的情况下编译也能通过，此时如果使用异步的API，会提示::
+
+      Assertion failed: (LWQQ__ASYNC_IMPL(loop_create)), function lwqq_async_init, 
+      file   /Users/xiehuc/PROJECT/lwqq/lib/async.c, line 94.
+
+   意思是没有提供异步实现的接口。要么重新打开Libev，要么在代码中提供一个新的实现。
+
 可以使用 ``cmake .. -DWITH_{...}`` 来强制打开关闭选项.例如当你编译之后才安装的
 依赖包,由于自动检测已经关闭选项了.所以使用:: 
 
