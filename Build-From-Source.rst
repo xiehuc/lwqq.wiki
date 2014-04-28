@@ -130,9 +130,20 @@ issue** ,请自行解决,现在还有很多人没有明白mozjs185是怎么回�
 Build On Mac OSX
 ----------------
 
-在Mac平台的编译方法和Linux的类似，
+在Mac平台的编译方法有两种, 一种是类似 Linux 方式的 cmake;make;make install 流.
+这个比较简单, 直接使用 brew 安装缺失的包就行了. 另外执行install的时候不必加上
+sudo，直接使用 ``make install`` 即可。
 
-注意：如果是使用了brew，那么在执行install的时候不必加上sudo，直接使用 ``make install`` 即可。
+另外一种是使用 Xcode 来编译出 framework. framework 比第一种方式好的在于可以放在
+.app 或者 bundle 中. 移动性能好一些.
+
+1.  首先还是使用 brew 安装缺失的依赖. 注意 mozjs185 在 brew 中叫做 spidermonkey.
+2.  然后将 nspr 的3个 .a 文件(libnspr4.a, libplc4.a, libplds4.a)放在源代码的
+    xcode 目录中, 方便静态链接.
+3.  ``mkdir build; cmake .. -DWITH_LIBEV=Off -DWITH_LIBUV=Off``  来生成 config.h 文
+    件.由于我们编译 framework 是为了接下来给 adium 用的, 所以这里不需要 libev,
+    直接使用 glib 的异步
+3.  打开 xcode/lwqq.xcodeproj 编译即可.
 
 Build On Windows
 ----------------
