@@ -13,7 +13,7 @@ instruction
 
 依赖的包有::
 
-   gcc g++ make cmake pkg-config glib(开发包) curl(开发包) libpurple(开发包) sqlite3(开发包) zlib(开发包)
+   gcc g++ make cmake pkg-config curl(开发包) libpurple(开发包) sqlite3(开发包) zlib(开发包)
 
 可选包(现在不安装基本上用不了了)::
    
