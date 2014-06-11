@@ -22,7 +22,8 @@ webqq 是 Tencent 公司的产品, 所有解释权在腾讯公司. lwqq是使用
 能够完成, webqq不允许做的事情lwqq坚决不去使用特殊的方法去hack. 可以看做是一个
 webqq的一个衍生. 
 
-历史起源:
+历史起源
+--------
 
 最早的时候是gtkqq项目采用了webqq协议来开发, 后来则停止开发了. lwqq是mathslinux
 fork并维护的一个分支, 修正了许多错误. 并且也提供一个简单的gtk UI. 而我则是fork
@@ -61,7 +62,8 @@ lwqq并在其基础上实现了pidgin的port. 并且在开发过程中向上游�
 /usr/local下面的lwqq库, 导致我只能把它们的代码放到一起编译开发, 所以说知识很重
 要啊.
 
-相关的项目:
+相关的项目
+----------
 
 +  `pidgin-lwqq <https://github.com/xiehuc/pidgin-lwqq>`_ : lwqq的官方pidgin接口
 +  `kopete-qq <http://git.oschina.net/zhjun5337/kopete-qq>`_ : 基于lwqq的kopete接口
