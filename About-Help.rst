@@ -22,6 +22,16 @@ webqq 是 Tencent 公司的产品, 所有解释权在腾讯公司. lwqq是使用
 能够完成, webqq不允许做的事情lwqq坚决不去使用特殊的方法去hack. 可以看做是一个
 webqq的一个衍生. 
 
+相关的项目:
+
++  `pidgin-lwqq <https://github.com/xiehuc/pidgin-lwqq>`_ : lwqq的官方pidgin接口
++  `kopete-qq <http://git.oschina.net/zhjun5337/kopete-qq>`_ : 基于lwqq的kopete接口
++  `qtqq <https://github.com/zhanlangsir/Qtqq>`_ : 基于qt的webqq协议实现, 带UI
++  `iqq  <https://github.com/im-qq/iqq>`_ : 基于java的webqq协议的UI实现
++  `webqq-core <https://github.com/im-qq/webqq-core>`_ : iqq使用的库实现
++  `libwebqq  <https://github.com/microcai/libwebqq>`_ : avbot使用的webqq协议实现, 基于boost
++  `dualx <https://github.com/Donkil/Dualx>`_ : 基于javascript的webqq协议实现, chrome接口, 带UI
+
 如何获取帮助
 =============
 
