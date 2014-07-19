@@ -225,6 +225,8 @@ $ vcbuild.bat release x86 shared
  cmake .. -G "MSYS Makefiles" -DWIN32_LIBS_DIR=`lwqq_root/win32-dev`
 也可以使用-DWITH_LIBUV=On强制打开
 
+Bob Xiang 提供了一个编译好的二进制包( issue #22 ).见: http://pan.baidu.com/s/1hq01wEC
+
 run
 ####
 
