@@ -11,6 +11,7 @@ Welcome to lwqq's documentation!
 
    pages/intro
    Build-From-Source
+   Python-Support
    pages/tutorial
    pages/design
 

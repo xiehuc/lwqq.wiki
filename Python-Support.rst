@@ -1,0 +1,22 @@
+================
+python bindings
+================
+
+make & install
+---------------
+
+在正常编译完之后, build目录下会自动生成setup.py文件. 接下来的就和python的
+setuptool一样了::
+
+   $ python setup.py install
+
+或者制作egg文件::
+
+   $ python setup.py bdist_egg
+   $ easy_install dist/<egg file>
+
+lwqq-cli.py
+-------------
+
+自0.4.0 版本之后, 会自动安装lwqq-cli.py 来代替原有的lwqq-cli. 因为python的开发
+更快更容易. 所以可以方便的增加许多功能.
