@@ -20,3 +20,7 @@ lwqq-cli.py
 
 自0.4.0 版本之后, 会自动安装lwqq-cli.py 来代替原有的lwqq-cli. 因为python的开发
 更快更容易. 所以可以方便的增加许多功能.
+
+1.  设置输出等级: ``lwqq-cli.py -vvv`` 
+2.  执行缓存数据库: ``lwqq-cli.py --make-cache``
+    这项功能能够避免在执行pidgin的时候缓存数据库容易崩溃的问题.
