@@ -188,11 +188,11 @@ prepare
   和 `zlib header <http://gnuwin32.sourceforge.net/downlinks/zlib-lib-zip.php>`_
   并且解压之后放在`win32-dev/zlib`目录下面
 
-prepare directly
+fool package
 ##################
 
-为了方便大家，也可以直接下载 `整理好的依赖
-<http://www.kuaipan.cn/file/id_25315138538047088.htm>`_ ，并且直接解压到
+为了方便大家，也可以直接下载整理好的依赖-- `傻瓜包
+<http://pan.baidu.com/s/1c0mxjaw#path=%252Fpidgin-lwqq%252F%25E7%25BC%2596%25E8%25AF%2591%25E5%2582%25BB%25E7%2593%259C%25E5%258C%2585>`_ ，并且直接解压到
 win32-dev文件夹
 
 build
