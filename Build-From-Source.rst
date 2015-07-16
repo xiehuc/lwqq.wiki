@@ -202,9 +202,10 @@ build
 
     mkdir build;
     cd build;
-    cmake .. -G "MSYS Makefiles" -DWIN32_LIBS_DIR=`lwqq_root/win32-dev` -DWITHOUT_ASYNC=On -DWITH_LIBUV=Off
+    cmake .. -G "MSYS Makefiles" -DWIN32_LIBS_DIR=`lwqq_root/win32-dev` -DRES_DIR="share\\lwqq"
     make
 
+RES_DIR 设置为相对路径是为了在pidgin-lwqq中正确找到资源文件。
 然后就可以在 ``build/lib`` 目录下找到liblwqq.dll，以及在 ``build/src`` 目录下面找到lwqq-cli.exe了.
 
 注意:因为cmake使用cache的方式记忆设置,所以容易出现混乱,可以删除CmakeCache.txt之后重头编译.
